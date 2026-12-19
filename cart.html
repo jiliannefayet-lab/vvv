@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Cart - CoffeeHub</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .cart-section {
+            max-width: 1000px;
+            margin: 60px auto;
+            padding: 25px;
+        }
+
+        .cart-section h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #ddd;
+        }
+
+        .quantity button, .remove-btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .quantity button {
+            background: #ffc107;
+        }
+
+        .remove-btn {
+            background: #b83232;
+            color: white;
+        }
+
+        .cart-total {
+            text-align: right;
+            font-size: 23px;
+            font-weight: bold;
+            margin: 25px 0;
+        }
+
+        .checkout-btn {
+            display: block;
+            margin-left: auto;
+            padding: 13px 25px;
+            background: #ffc107;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 40px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <nav class="navbar container">
+        <div class="logo">
+            <img src="logo.jpg" alt="CoffeeHub Logo">
+        </div>
+
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="menu.html">Menu</a></li>
+            <li><a href="cart.html">Cart</a></li>
+            <li><a href="orders.html">Orders</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="offers.html">Offers</a></li>
+            <li><a href="testimonials.html">Testimonials</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+    </nav>
+</header>
+
+<section class="cart-section">
+
+    <h1>🛒 My Shopping Cart</h1>
+
+    <div id="cartItems"></div>
+
+    <div class="cart-total">
+        Total: ₱<span id="total">0</span>
+    </div>
+
+    <button class="checkout-btn" onclick="checkout()">
+        Proceed to Checkout
+    </button>
+
+
+</section>
+
+<footer>
+    <p>© 2026 CoffeeHub. All Rights Reserved.</p>
+</footer>
+
+<script>
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function displayCart() {
+
+    let container = document.getElementById("cartItems");
+    let total = 0;
+
+    container.innerHTML = "";
+
+   if (cart.length === 0) {
+
+        container.innerHTML = `
+            <div class="empty-cart">
+                <h3>Your cart is empty!</h3>
+                <p>Visit our menu and order your favorite coffee.</p>
+                <a href="menu.html">Shop Now</a>
+            </div>
+        `;
+
+        document.getElementById("total").innerText =
+            "Total: ₱0.00";
+
+        return;
+   cart.forEach((item, index) => {
+
+        let subtotal = Number(item.price) *
+                       Number(item.quantity);
+
+        total += subtotal;
+
+        container.innerHTML += `
+            <div class="cart-item">
+
+                <div class="cart-info">
+                    <h3>${item.name}</h3>
+                    <p>Price: ₱${Number(item.price).toFixed(2)}</p>
+                    <p>Subtotal: ₱${subtotal.toFixed(2)}</p>
+                </div>
+
+                <div class="quantity">
+                    <button onclick="changeQuantity(${index}, -1)">-</button>
+
+                    <strong>${item.quantity}</strong>
+
+                    <button onclick="changeQuantity(${index}, 1)">+</button>
+                </div>
+
+                <button class="remove-btn"
+                    onclick="removeItem(${index})">
+                    Remove
+                </button>
+
+            </div>
+        `;
+    });
+
+    document.getElementById("total").innerText =
+        "Total: ₱" + total.toFixed(2);
+}
+
+
+
+function changeQuantity(index, amount) {
+
+    cart[index].quantity += amount;
+
+    if (cart[index].quantity <= 0) {
+        cart.splice(index, 1);
+    }
+
+    saveCart();
+}
+
+function removeItem(index) {
+
+    cart.splice(index, 1);
+    saveCart();
+}
+
+function changeQuantity(index, amount) {
+
+    cart[index].quantity =
+        Number(cart[index].quantity) + amount;
+
+    if (cart[index].quantity <= 0) {
+        cart.splice(index, 1);
+    }
+
+    saveCart();
+}
+
+function removeItem(index) {
+
+    cart.splice(index, 1);
+    saveCart();
+
+}
+
+function checkout() {
+
+    if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+    }
+
+    let customer = prompt("Please enter your name:");
+
+    if (!customer || !customer.trim()) {
+        alert("Please enter a valid name.");
+        return;
+    }
+
+    let total = cart.reduce((sum, item) =>
+        sum + Number(item.price) * Number(item.quantity), 0);
+
+    let orders = JSON.parse(
+        localStorage.getItem("coffeeOrders")
+    ) || [];
+
+   let newOrder = {
+        id: Date.now(),
+        customer: customer.trim(),
+        items: [...cart],
+        total: total,
+        status: "Order Received",
+        date: new Date().toLocaleString()
+    };
+
+    orders.unshift(newOrder);
+
+    localStorage.setItem(
+        "coffeeOrders",
+        JSON.stringify(orders)
+    );
+
+    cart = [];
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+
+    alert("Your order has been placed successfully!");
+
+    displayCart();
+
+    window.location.href = "orders.html";
+}
+
+displayCart();
+
+
+</script>
+<escape><script src="cart.js"></script></escape>
+<script src="display-cart.js"></script>
+</body>
+</html>

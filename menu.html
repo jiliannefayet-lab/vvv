@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Menu</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <nav class="navbar container">
+            <div class="logo">
+                <img src="logo.jpg" alt="CoffeeHub Logo">
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="menu.html" class="active">Menu</a></li>
+                <li><a href="cart.html">Cart</a></li>
+                 <li><a href="orders.html">Orders</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="offers.html">Offers</a></li>
+                <li><a href="testimonials.html">Testimonials</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+   <section class="menu container">
+    <h2 class="section-title">Our Menu</h2>
+
+    <div class="menu-grid">
+
+        <div class="menu-item">
+            <img src="coffee1.jpg" alt="Mocha">
+            <h3>Mocha</h3>
+            <p>Rich chocolate and espresso coffee</p>
+            <span>₱60</span>
+
+            <button onclick="addToCart('Mocha', 60)">
+                Add to Cart
+            </button>
+        </div>
+
+        <div class="menu-item">
+            <img src="coffee2.jpg" alt="Latte">
+            <h3>Latte</h3>
+            <p>Smooth espresso with steamed milk</p>
+            <span>₱80</span>
+
+            <button onclick="addToCart('Latte', 80)">
+                Add to Cart
+            </button>
+        </div>
+
+        <div class="menu-item">
+            <img src="coffee3.jpg" alt="Cappuccino">
+            <h3>Cappuccino</h3>
+            <p>Espresso with milk and foam</p>
+            <span>₱100</span>
+
+           <button onclick="addToCart('Cappuccino', 100)">
+                Add to Cart
+            </button>
+        </div>
+
+    </div>
+
+    <div class="cart-link">
+        <a href="cart.html">View Cart / Proceed to Order</a>
+    </div>
+
+</section>
+
+    <footer>
+        <div class="footer-container container">
+            <p>&copy; 2026 CoffeeHub. All rights reserved.</p>
+        </div>
+    </footer>
+<escape><script src="cart.js"></script></escape>
+</body>
+</html>

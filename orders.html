@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>EACJ Coffee Shop - Checkout</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5eee7;
+            margin: 0;
+            color: #3e2723;
+        }
+
+        header {
+            background: #4e342e;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 800px;
+            margin: 30px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid #ddd;
+            flex-wrap: wrap;
+        }
+
+        .order-item h3 {
+            margin: 0 0 8px;
+        }
+
+        .order-item p {
+            margin: 5px 0;
+        }
+
+        .customer-form {
+            margin-top: 30px;
+        }
+
+        .customer-form label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .customer-form input,
+        .customer-form textarea,
+        .customer-form select {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        .total {
+            text-align: right;
+            font-size: 22px;
+            font-weight: bold;
+            margin-top: 25px;
+        }
+
+        button {
+            background: #4e342e;
+            color: white;
+            padding: 13px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        button:hover {
+            background: #795548;
+        }
+
+        button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            color: #4e342e;
+            text-decoration: none;
+        }
+
+        #confirmation {
+            text-align: center;
+            color: green;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .success-box {
+            background: #e8f5e9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            color: #2e7d32;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>EACJ Coffee Shop</h1>
+    <p>Checkout and Order Confirmation</p>
+</header>
+
+<div class="container">
+
+    <div id="checkoutSection">
+
+        <h2>Your Order</h2>
+
+        <div id="orderItems"></div>
+
+        <div class="total">
+            Total: ₱<span id="orderTotal">0.00</span>
+        </div>
+
+        <div class="customer-form">
+
+            <h2>Customer Information</h2>
+
+            <form id="orderForm">
+
+                <label for="customerName">Full Name</label>
+                <input type="text" id="customerName"
+                       placeholder="Enter your full name"
+                       required>
+
+                <label for="customerPhone">Contact Number</label>
+                <input type="tel" id="customerPhone"
+                       placeholder="Enter your contact number"
+                       required>
+
+                <label for="customerAddress">Delivery Address</label>
+                <textarea id="customerAddress"
+                          rows="3"
+                          placeholder="Enter your delivery address"
+                          required></textarea>
+
+                <label for="paymentMethod">Payment Method</label>
+
+                <select id="paymentMethod" required>
+                    <option value="">Select Payment</option>
+                    <option value="Cash on Delivery">
+                        Cash on Delivery
+                    </option>
+                    <option value="Cash at Shop">
+                        Cash at Shop
+                    </option>
+                </select>
+
+                <button type="submit" id="placeOrderBtn">
+                    Place Order
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <div id="confirmation"></div>
+
+    <a href="menu.html" class="back">
+        ← Back to Menu
+    </a>
+
+    <a href="cart.html" class="back">
+        | View Cart
+    </a>
+
+    <a href="myorders.html" class="back">
+        | My Orders
+    </a>
+
+</div>
+
+<script>
+
+    // DISPLAY CART ITEMS
+
+    function displayOrder() {
+
+        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+        let orderItems = document.getElementById("orderItems");
+        let orderTotal = document.getElementById("orderTotal");
+        let placeOrderBtn = document.getElementById("placeOrderBtn");
+
+        orderItems.innerHTML = "";
+
+        let total = 0;
+
+        if (cart.length === 0) {
+
+            orderItems.innerHTML = `
+                <p>Your cart is empty.</p>
+                <p>Please add items from the menu before checking out.</p>
+            `;
+
+            orderTotal.textContent = "0.00";
+
+            placeOrderBtn.disabled = true;
+
+            return;
+        }
+
+        placeOrderBtn.disabled = false;
+
+        cart.forEach(function(item) {
+
+            let price = Number(item.price);
+            let quantity = Number(item.quantity);
+
+            let subtotal = price * quantity;
+
+            total += subtotal;
+
+            orderItems.innerHTML += `
+                <div class="order-item">
+
+                    <div>
+                        <h3>${item.name}</h3>
+                        <p>Quantity: ${quantity}</p>
+                        <p>Price: ₱${price.toFixed(2)}</p>
+                    </div>
+
+                    <div>
+                        <strong>₱${subtotal.toFixed(2)}</strong>
+                    </div>
+
+                </div>
+            `;
+
+        });
+
+        orderTotal.textContent = total.toFixed(2);
+
+    }
+
+
+    // PLACE ORDER
+
+    document.getElementById("orderForm").addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+        if (cart.length === 0) {
+
+            alert("Your cart is empty! Please add items first.");
+
+            return;
+
+        }
+
+        let customerName = document.getElementById("customerName").value.trim();
+
+        let customerPhone = document.getElementById("customerPhone").value.trim();
+
+        let customerAddress = document.getElementById("customerAddress").value.trim();
+
+        let paymentMethod = document.getElementById("paymentMethod").value;
+
+        if (!customerName || !customerPhone || !customerAddress || !paymentMethod) {
+
+            alert("Please complete all customer information.");
+
+            return;
+
+        }
+
+        let total = cart.reduce(function(sum, item) {
+
+            return sum + (Number(item.price) * Number(item.quantity));
+
+        }, 0);
+
+
+        // CREATE ORDER
+
+        let order = {
+
+            orderId: "EACJ-" + Date.now(),
+
+            customerName: customerName,
+
+            customerPhone: customerPhone,
+
+            customerAddress: customerAddress,
+
+            paymentMethod: paymentMethod,
+
+            items: cart,
+
+            total: total,
+
+            orderDate: new Date().toLocaleString(),
+
+            status: "Pending"
+
+        };
+
+
+        // SAVE ORDER TO LOCAL STORAGE
+
+        let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+        orders.push(order);
+
+        localStorage.setItem("orders", JSON.stringify(orders));
+
+
+        // CLEAR CART AFTER SUCCESSFUL ORDER
+
+        localStorage.removeItem("cart");
+
+
+        // SHOW CONFIRMATION
+
+        document.getElementById("checkoutSection").classList.add("hidden");
+
+        document.getElementById("confirmation").innerHTML = `
+
+            <div class="success-box">
+
+                <h2>Order Placed Successfully!</h2>
+
+                <p>Thank you for ordering from EACJ Coffee Shop.</p>
+
+                <p>Your order has been saved.</p>
+
+                <p><strong>Order ID:</strong> ${order.orderId}</p>
+
+                <p><strong>Total:</strong> ₱${order.total.toFixed(2)}</p>
+
+                <p><strong>Payment:</strong> ${order.paymentMethod}</p>
+
+                <p><strong>Status:</strong> ${order.status}</p>
+
+                <p>You can view your order in My Orders.</p>
+
+            </div>
+
+        `;
+
+    });
+
+
+    // LOAD CART ITEMS
+
+    displayOrder();
+
+</script>
+
+</body>
+</html>
